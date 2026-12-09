@@ -1,0 +1,10 @@
+[Unit]
+Description=SPb Weekly Telegram Digest Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/spb-digest-bot
+ExecStart=/usr/bin/python3 /opt/spb-digest-bot/digest_bot.py
+TimeoutStartSec=300

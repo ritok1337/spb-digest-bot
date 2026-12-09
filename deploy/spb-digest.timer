@@ -1,0 +1,10 @@
+[Unit]
+Description=Run SPb Weekly Telegram Digest every Monday at 10:00 MSK
+
+[Timer]
+OnCalendar=Mon *-*-* 10:00:00 Europe/Moscow
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

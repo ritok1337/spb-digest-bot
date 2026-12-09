@@ -1,0 +1,6 @@
+.env
+last_digest.html
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
