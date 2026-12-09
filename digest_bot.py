@@ -51,6 +51,7 @@ log = logging.getLogger("spb-digest")
 # (handle, label, categories)
 TG_CHANNELS: list[tuple[str, str, tuple[str, ...]]] = [
     # Gastro & soft openings
+    ("chtogdeestvpeterburge", "Что Где Есть в Петербурге — гастрогид и открытия Собака.ru", ("gastro", "deals")),
     ("newinspb", "Новые рестораны, кафе и кофейни СПб", ("gastro",)),
     ("sysoevfm", "СысоевFM — рестораны, бары, открытия", ("gastro",)),
     ("v_poiskax_chuda", "Кофе и билеты в Петербурге", ("gastro", "festivals")),
