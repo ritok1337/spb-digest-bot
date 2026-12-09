@@ -1,5 +1,6 @@
 .env
 last_digest.html
+last_digest.json
 __pycache__/
 *.pyc
 .DS_Store
