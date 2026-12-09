@@ -523,6 +523,10 @@ def generate_overview(
 def sanitize_tg_html(text: str) -> str:
     text = re.sub(r"^```(?:html)?\s*", "", text.strip())
     text = re.sub(r"\s*```$", "", text.strip())
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"</p\s*>", "\n\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"<p[^>]*>", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\n{3,}", "\n\n", text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
     tokens: list[str] = []
 
