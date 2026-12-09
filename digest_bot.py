@@ -48,35 +48,57 @@ logging.basicConfig(
 )
 log = logging.getLogger("spb-digest")
 
-# (handle, label, categories)
+# (handle, label, categories) — 44 verified public SPb Telegram channels
 TG_CHANNELS: list[tuple[str, str, tuple[str, ...]]] = [
-    # Gastro & soft openings
+    # Gastro, soft openings, coffee & foodhalls
+    ("sysoevfmspb", "СысоевFM в Петербурге — тех. открытия, бары, спешлы", ("gastro", "deals")),
     ("chtogdeestvpeterburge", "Что Где Есть в Петербурге — гастрогид и открытия Собака.ru", ("gastro", "deals")),
     ("newinspb", "Новые рестораны, кафе и кофейни СПб", ("gastro",)),
-    ("sysoevfm", "СысоевFM — рестораны, бары, открытия", ("gastro",)),
+    ("spb_rest", "В Питере есть — новинки кафе, баров и ресторанов СПб", ("gastro",)),
+    ("restoclub", "Restoclub Петербург — обзоры, спешлы и гастрособытия", ("gastro",)),
+    ("vkusonomikapeterburg", "ВКУСОНОМИКА • Петербург — открытия и поп-апы", ("gastro",)),
+    ("pitercoffee", "питер.кофе — спешелти-кофейни и каппинги СПб", ("gastro",)),
+    ("vokzal_1853_official", "Vokzal 1853 — корнеры, маркеты и события", ("gastro", "festivals")),
+    ("vomskmrkt", "Василеостровский рынок — поп-апы и маркеты", ("gastro", "festivals")),
     ("v_poiskax_chuda", "Кофе и билеты в Петербурге", ("gastro", "festivals")),
     ("sobaka_ru", "Собака.ru — открытия, культура, события СПб", ("gastro", "festivals", "deals")),
-    # City events, spaces, markets, deals
+    # City events, spaces, markets, concerts, vinyl & exhibitions
     ("kudagospb", "KudaGo СПб — афиша, фестивали, акции", ("festivals", "deals")),
     ("sevcableport", "Севкабель Порт", ("festivals", "deals")),
     ("newhollandsp", "Новая Голландия", ("festivals", "deals")),
     ("brusnitsyn_spb", "Культурный квартал Брусницын", ("festivals", "gastro", "deals")),
     ("elaginpark", "Елагин остров — ЦПКиО им. Кирова", ("festivals", "deals")),
     ("flagshtock", "Пространство Флагшток", ("festivals", "deals")),
+    ("spbmanege", "ЦВЗ «Манеж» — главные выставки СПб", ("festivals",)),
+    ("thirdplaceru", "Third Place — выставки, перформансы и кино на Литейном", ("festivals",)),
+    ("marketmum", "Маркет у Моря — дизайн-маркет в Севкабеле", ("festivals",)),
+    ("spb_conc", "Фестивали и концерты в Питере", ("festivals",)),
+    ("korobka_vinyla", "Коробка винила — музыкальные лекции, вечеринки и релизы", ("festivals",)),
     ("paperpaper_ru", "Бумага — новости и события Петербурга", ("festivals", "gastro", "deals")),
     ("fontankaspb", "Фонтанка SPB Online", ("festivals", "deals")),
     ("spb_kuda", "Куда сходить в СПб", ("festivals", "deals")),
     ("afishadaily", "Афиша Daily — культура и события", ("festivals", "theatre")),
-    # Museums & exhibitions
+    # Museums
     ("hermitage_museum", "Государственный Эрмитаж", ("festivals", "deals")),
     ("rusmuseum", "Русский музей", ("festivals", "deals")),
     ("erarta_museum", "Музей Эрарта", ("festivals", "theatre")),
-    # Theatres
+    # Theatres & cinema
     ("bdtspb", "БДТ им. Товстоногова", ("theatre",)),
     ("alexandrinsky", "Александринский театр", ("theatre",)),
+    ("mdt_dodin", "МДТ – Театр Европы", ("theatre",)),
+    ("lensovet_theatre", "Театр им. Ленсовета", ("theatre",)),
     ("pkteatr", "Театр на Садовой (Приют комедианта)", ("theatre",)),
+    ("nvdmyttr", "Невидимый театр", ("theatre",)),
     ("mariinsky", "Мариинский театр", ("theatre",)),
+    ("mikhailovskytheatre", "Михайловский театр", ("theatre",)),
     ("karlssonhaus", "Театр Karlsson Haus", ("theatre",)),
+    ("avrora_cinema_spb", "Кинотеатр «Аврора» — премьеры и спецпоказы", ("festivals", "deals")),
+    ("outcinema", "Out Cinema — авторское и фестивальное кино", ("festivals",)),
+    # Deals & free events
+    ("gorbilet", "Горбилет Петербург — скидки, подборки и акции", ("deals", "festivals")),
+    ("rsdbonus", "КультГуру — промокоды и льготные билеты в театры СПб", ("deals", "theatre")),
+    ("ekpcard", "Единая карта петербуржца — скидки и бесплатные сеансы", ("deals",)),
+    ("afishapeterburga", "Афиша бесплатных событий Петербурга", ("deals", "festivals")),
 ]
 
 RUSSIAN_MONTHS_NOM = [
@@ -179,7 +201,7 @@ def fetch_telegram_channel(
             }
         )
 
-    selected = posts[-10:]
+    selected = posts[-6:]
     if selected:
         log.info("TG @%s: %d fresh posts (%d with photo)", handle, len(selected), sum(1 for p in selected if p["photo_url"]))
     return selected
@@ -268,7 +290,7 @@ def collect_all(now_msk: dt.datetime) -> tuple[dict[str, list[dict]], dict[str, 
     ]
 
     all_items: list[dict] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=14) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
         futs = []
         for handle, label, cats in TG_CHANNELS:
             futs.append(pool.submit(fetch_telegram_channel, handle, label, cats, cutoff_tg))
@@ -372,10 +394,12 @@ def spb_calendar_hints(now_msk: dt.datetime) -> str:
     return "\n".join(hints)
 
 
-def format_items_for_prompt(items: list[dict], max_chars: int = 34_000) -> str:
+def format_items_for_prompt(items: list[dict], max_chars: int = 46_000) -> str:
+    # Sort newest first so every channel's latest posts are always included
+    ordered = sorted(items, key=lambda x: x.get("date") or "", reverse=True)
     lines: list[str] = []
     total = 0
-    for it in items:
+    for it in ordered:
         ptag = f" [PHOTO:{it['photo_id']}]" if it.get("photo_id") else ""
         entry = f"[{it['date']} | {it['source']}]{ptag}\n{it['text']}\nURL: {it['url']}"
         if total + len(entry) + 5 > max_chars:
